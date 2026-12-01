@@ -1,15 +1,14 @@
 {
   "schema": "zve10-softbrick-state/1",
-  "generated": "2026-11-27",
+  "generated": "2026-12-01",
   "firmware": {
     "body_firmware": "30110_06.2026060501",
     "body_firmware_system": "2.03",
     "body_firmware_evidence": "version string found at offset 0x26240 in firmware.fdat; owner confirms the body was updated to 2.03",
-    "upstream_validated_firmware": "30110_05.2025031501",
-    "upstream_validated_system": "2.02",
-    "note": "Every fastboot/BootROM success in dino2048/zv-e10-toolkit is tied to 2.02 (30110_05). No 2.03 BootROM/fastboot success record exists in that repo. Upstream also built a separate 'Jiritsu' backend for 2.03 because the legacy terminal protocol fails there (FileControl returns 0x80). Whether 2.03 closed the BootROM serial entry is NOT yet confirmed - asked upstream directly.",
-    "probable_root_cause": "firmware 2.03 vs 2.02 behaviour change at the BootROM serial-entry gate",
-    "confirmed_at_issue": "https://github.com/dino2048/zv-e10-toolkit/issues/8#issuecomment-7220609429"
+    "firmware_is_not_the_blocker": true,
+    "upstream_refutation": "dino2048 replied 2026-12-01: 'Yes — BootROM serial injection does work on a 2.03 (30110_06.2026060501) body. I have personally used this route on a 2.03 camera (e.g., to downgrade from 2.03).' His reasoning is decisive: the BootROM (0xffff0000-0xffff5fff) is masked into the SoC and runs before eMMC/Linux, so it does not change between 2.02 and 2.03; even a wrong token would blink 0x2002 and bad framing would blink 0x100D rather than staying silent.",
+    "refutation_url": "https://github.com/dino2048/zv-e10-toolkit/issues/8",
+    "retracted_hypothesis": "Formerly recorded here: '2.03 closed the BootROM serial entry'. THIS WAS WRONG and is retracted. See docs/固件版本假设已被否定.md."
   },
   "authorship": {
     "agent": "DeepSeek Harness coding agent",
@@ -93,13 +92,41 @@
   "upstream_reference": {
     "success_record": "cokeenet/zve10-qemu fastboot/docs/usb-success.md, 2026-10-22 (18d1:4ee0, getvar:version -> OKAY 0.4)",
     "different_physical_unit": true,
-    "note": "The documented success was achieved on the upstream project's own camera (GitHub user qn06142), not on this unit. But firmware difference is now the stronger explanation: that camera was on 2.02, this one is on 2.03."
+    "note": "The documented success was achieved on the upstream project's own camera (GitHub user qn06142). Firmware is NOT the explanation — upstream confirmed injection works on 2.03 too. The unexplained difference is still physical/setup."
   },
-  "open_question": "Has BootROM serial injection ever worked on firmware 2.03 (30110_06.2026060501)? Asked upstream: https://github.com/dino2048/zv-e10-toolkit/issues/8#issuecomment-7220609429",
+  "current_hypotheses": [
+    {
+      "id": "H1",
+      "claim": "The A6 reset pulse has never actually reset the SoC, so the carrier only ever overlaps the camera's own watchdog reboots by chance",
+      "status": "most suspect, never rigorously verified",
+      "why": "the camera already reboots every ~2.66 s on its own, so observing a restart proves nothing; every prior 'reset works' claim rested on multimeter readings that later proved unreliable",
+      "verification": "needs an independent observer of a genuine reset (upstream was asked how he verified it)"
+    },
+    {
+      "id": "H2",
+      "claim": "The A6/A7 pads on this particular breakout are not actually connected to the camera's D+/D- contacts",
+      "status": "unproven",
+      "why": "upstream warns that some 24-pin breakouts only wire one side properly or invert orientation",
+      "verification": "wire the B6/B7 pads in the normal orientation (the 180-degree flip we tried may not be equivalent)"
+    },
+    {
+      "id": "H3",
+      "claim": "A7 does not reach BOOT_SERIAL_IN inside this body",
+      "status": "not verifiable from outside",
+      "why": "would need a boardview or disassembly",
+      "verification": "SY-1121 boardview / BGA G18-L19 test points"
+    }
+  ],
+  "ruled_out_2026_12_01": [
+    "VBUS missing (upstream suspicion) - WRONG: A9 -> JP2 5V, measured 5.15 V, and we verified we are the supplier because the pin still reads 5 V with the camera unplugged",
+    "firmware 2.03 closing the BootROM serial entry - REFUTED by upstream, who used this route on a 2.03 body himself"
+  ],
+  "silence_interpretation": "A listening ROM MUST report a code: 0x100D for parity error, 0x2002 for a bad token, 0x2003 for a bad CRC, 0x2004 for an incomplete record or timeout, 0x3001 for a receive timeout. We observed none of them. So the problem is not the data - the ROM never enters its UART probe window.",
+  "open_question": "Why does the ROM never enter its UART probe window on this body? Asked upstream how he verified a genuine reset: https://github.com/dino2048/zv-e10-toolkit/issues/8",
   "help_needed": [
-    "a definitive answer whether BootROM serial entry is reachable on firmware 2.03 (30110_06), or only on 2.02 (30110_05)",
+    "how upstream verified that the 10 us D+ pulse genuinely resets the SoC (what observable)",
+    "the model or a photo of the 24-pin breakout that is known to work",
     "ZV-E10 SY-1121 boardview / test point photos (BOOT_SERIAL_IN = BGA G18/L19; straps N8/P4/AL24; XRESET_REQ = L11)",
-    "whether a 2.02 downgrade is possible without working userland",
     "any non-destructive way to write 1-2 bytes to nflasha2 or nflasha10"
   ],
   "constraints": [
