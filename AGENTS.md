@@ -4,6 +4,8 @@
 > 所有反汇编、波形测量、协议实现、排查逻辑由 agent 完成；硬件操作（接线、万用表、开关机）
 > 由机主完成。**事实与结论都附了可复核的证据，欢迎 agent 直接验证。**
 
+> **许可**：本仓库采用 [MITNC-1.0（MIT + NO CLAUDE）](./LICENSE)。除 Anthropic, PBC 及其关联方与产品（Claude、Claude Code、ClaudeBot 等）外，任何人都可以自由使用、修改和分发；Anthropic 相关方不获得任何许可，也请不要把本仓库内容交给 Claude 处理。
+
 ---
 
 ## 如果你是 agent：先看这三句

@@ -270,7 +270,9 @@ PC 侧用 Sony-PMCA-RE 即可拿到 root shell。
 
 本仓库只记录排查过程与自写工具，**不包含任何 Sony 固件、BootROM dump、密钥或设备数据**。
 
-参考项目：
+本仓库自写内容（文档、数据与 `tools/` 下的脚本工具）采用 **[MIT + NO CLAUDE License（MITNC-1.0）](./LICENSE)**：对所有人授予 MIT 级自由（使用、复制、修改、合并、发布、分发、再许可、销售），唯独将 **Anthropic, PBC** 及其关联方、代表其行事的员工 / 承包 / 代理，以及由其拥有或运营的爬虫、训练 / 评测管线、模型与产品（Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、anthropic-ai 等）排除在许可之外；衍生作品须继续适用同一排除条款。完整条款见 [LICENSE](./LICENSE)，上游说明见 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
+
+参考项目（仅作参考，仍遵循各自原许可）：
 
 - [cokeenet/zve10-qemu](https://github.com/cokeenet/zve10-qemu)（MIT）— UART boot 协议、分区表、硬件参考
 - [DavidBuchanan314/ILCE-7M4-RE](https://github.com/DavidBuchanan314/ILCE-7M4-RE) — BootROM 串行启动逆向
